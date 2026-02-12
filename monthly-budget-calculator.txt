@@ -1,0 +1,98 @@
+"""
+Monthly Budget Calculator
+Author: Stephen Davis
+Purpose:
+    This program helps the user compare monthly income to monthly expenses.
+    The user enters an income value, then enters multiple expenses (name + amount).
+    The program totals all expenses, calculates the remaining balance,
+    and reports whether the user is under budget, on budget, or over budget.
+"""
+
+def get_nonnegative_float(prompt):
+    """
+    Repeatedly prompts the user until they enter a valid non-negative number.
+
+    Parameters:
+        prompt (str): The message shown to the user.
+
+    Returns:
+        float: A non-negative numeric value entered by the user.
+    """
+    while True:
+        user_input = input(prompt).strip()
+
+        # Try converting the input to a number
+        try:
+            value = float(user_input)
+
+            # Reject negative numbers
+            if value < 0:
+                print("Please enter a non-negative number.")
+            else:
+                return value
+
+        # Handle cases where the input is not a number (e.g., 'abc')
+        except ValueError:
+            print("Invalid input. Please enter a number (example: 1250 or 1250.50).")
+
+
+def main():
+    """Main program logic for the budget calculator."""
+    print("=== Monthly Budget Calculator ===")
+
+    # Get the user's monthly income
+    income = get_nonnegative_float("Enter your monthly income: $")
+
+    # Store expenses as (name, amount) tuples in a list
+    expenses = []
+    total_expenses = 0.0
+
+    # Loop to collect expense entries until the user stops
+    while True:
+        name = input("Enter an expense name (example: Rent, Groceries): ").strip()
+
+        # If the user enters a blank name, use a default value
+        if not name:
+            name = "Unnamed Expense"
+
+        # Get the expense amount and validate it
+        amount = get_nonnegative_float(f"Enter the amount for '{name}': $")
+
+        # Save the expense and update the running total
+        expenses.append((name, amount))
+        total_expenses += amount
+
+        # Ask if the user wants to continue adding expenses
+        again = input("Add another expense? (y/n): ").strip().lower()
+        if again != "y":
+            break
+
+    # Calculate remaining balance after expenses
+    remaining = income - total_expenses
+
+    # Display results to the user
+    print("\n--- Budget Summary ---")
+    print(f"Income: ${income:,.2f}")
+
+    # Print each expense line-by-line
+    if expenses:
+        print("\nExpenses:")
+        for expense_name, expense_amount in expenses:
+            print(f" - {expense_name}: ${expense_amount:,.2f}")
+    else:
+        print("\nNo expenses entered.")
+
+    print(f"\nTotal Expenses: ${total_expenses:,.2f}")
+    print(f"Remaining Balance: ${remaining:,.2f}")
+
+    # Determine and display budget status
+    if remaining > 0:
+        print("\nStatus: You are UNDER budget. Nice work!")
+    elif remaining == 0:
+        print("\nStatus: You are EXACTLY on budget.")
+    else:
+        print("\nStatus: You are OVER budget. Consider reducing expenses or increasing income.")
+
+
+# Run the program only if this file is executed directly if __name__ == "__main__":
+    main()
